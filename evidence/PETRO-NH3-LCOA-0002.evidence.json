@@ -1,0 +1,169 @@
+{
+  "$schema": "https://github.com/yimeng2026/evidence-schema/blob/main/schemas/evidence-record.schema.json",
+  "schemaVersion": "1.0.0",
+  "id": "PETRO-NH3-LCOA-0002",
+  "title": "绿氨 可平准成本(LCOA) 文献溯源重建 + 独立文献基准交叉验证",
+  "subject": "简化电力主导 LCOA 模型:输入(电价/比电耗/固定项)独立取自权威来源,输出 p50 与另一独立发表的绿氨成本区间交叉核对",
+  "level": "externally_validated",
+  "levelClaim": {
+    "permits": [
+      "该模型 p50 落在独立同行评审文献报告的绿氨厂级 LCOA 区间内",
+      "输入参数各自有可定位的权威出处(IRENA/IEA/ERERIA)",
+      "同一实现可被独立第二实现(Halton)在容差内复现"
+    ],
+    "forbids": [
+      "p50 为精确工业值(本模型为量级/区间验证,非精算)",
+      "推广到未运行的边界(如电解槽 capex 极端、碳税情景)",
+      "外部基准区间本身即为对单一真实值的断言(区间随情景变化)"
+    ]
+  },
+  "synthetic": false,
+  "basis": "python 实执行 tools/lcoa.py 与 tools/repro_independent.py;参数溯源见 data/params.example.json:_sources;源/参数/结果哈希登记;区间取公开同行评审综述。",
+  "claims": [
+    {
+      "id": "C1",
+      "text": "模型有不确定性分布(p10/p50/p90)",
+      "status": "supported",
+      "evidenceRefs": [
+        "MC-1"
+      ]
+    },
+    {
+      "id": "C2",
+      "text": "Halton 第二实现与原 MC p50 一致(rel_dev 0.70% ≤ 5%)",
+      "status": "supported",
+      "evidenceRefs": [
+        "RP-1"
+      ]
+    },
+    {
+      "id": "C3",
+      "text": "p50=598.0 USD/t 落于独立文献区间 $396-718/t 及 $556-680/t 内",
+      "status": "supported",
+      "evidenceRefs": [
+        "EXT-1",
+        "EXT-2",
+        "EXT-3"
+      ]
+    },
+    {
+      "id": "C4",
+      "text": "p50 为精确工业/单一真实成本值",
+      "status": "refuted",
+      "evidenceRefs": []
+    }
+  ],
+  "scope": {
+    "domain": "绿氨 可平准成本(LCOA),电力主导简化模型",
+    "validWithin": "当前近产厂级、可再生电力+碱性/PEM 电解、无碳税情景的量级区间验证",
+    "excluded": [
+      "单一精算值",
+      "2050 远期降本情景",
+      "碳税/补贴情景",
+      "下游运输/液氨加注"
+    ]
+  },
+  "sources": [
+    {
+      "id": "EXT-1",
+      "kind": "external_benchmark",
+      "tier": "peer_reviewed",
+      "title": "Techno-economic review of renewable ammonia (Processes 14(12):1973)",
+      "doi": "10.3390/pr14121973",
+      "value": "LCOA USD 396-718/t (plant-level present)"
+    },
+    {
+      "id": "EXT-2",
+      "kind": "external_benchmark",
+      "tier": "peer_reviewed",
+      "title": "Comprehensive TEA of Green-Ammonia@Scale (MENA)",
+      "url": "https://www.sciencedirect.com/science/article/pii/S2666790825000874",
+      "value": "LCOA USD 556-680/t"
+    },
+    {
+      "id": "EXT-3",
+      "kind": "external_benchmark",
+      "tier": "official_artifact",
+      "title": "ERERIA ASEAN Low-carbon Energy Technologies Roadmap (Kobayashi 2024)",
+      "url": "https://www.eria.org/ASEAN-Low-carbon-Energy-Technologies-Roadmap-ALERT",
+      "value": "green ammonia ~USD 489/t (elec 62% / capex 27%)"
+    },
+    {
+      "id": "SRC-ELEC",
+      "kind": "input_parameter",
+      "tier": "official_artifact",
+      "title": "IRENA Renewable Power Generation Costs in 2024",
+      "url": "https://www.irena.org/Publications/2025/Jul/Renewable-Power-Generation-Costs-in-2024",
+      "value": "onshore wind 0.034, solar PV 0.043 USD/kWh (global weighted avg)"
+    },
+    {
+      "id": "SRC-H2",
+      "kind": "input_parameter",
+      "tier": "official_artifact",
+      "title": "IEA Global Hydrogen Review 2024",
+      "url": "https://www.iea.org/reports/global-hydrogen-review-2024",
+      "value": "electrolysis ~50-55 kWh/kg H2"
+    }
+  ],
+  "attestation": {
+    "kind": "machine_receipt",
+    "attester": "petro self-run",
+    "at": "2026-12-14T14:47:34Z",
+    "note": "本机真实执行;同作者第二实现(Halton);外部基准为独立同行评审来源。"
+  },
+  "machineCheck": {
+    "id": "MC-1",
+    "tool": "python",
+    "version": "3.14.5",
+    "command": "python tools/lcoa.py",
+    "workingDirectory": "petro-green-h2-nh3",
+    "sourceSha256": "245c999a3fc61a433167d29fbca69e13231ff9c2f72c7283492a9ba2b9bfaefe",
+    "paramsSha256": "68517e98bfd8f90d0206b6a75785f04bfa20217ef5d1559bc72921211c1f46ee",
+    "receiptPayload": {
+      "exitCode": 0,
+      "result": {
+        "p10": 447.111,
+        "p50": 598.011,
+        "p90": 776.274,
+        "mean": 604.043,
+        "unit": "USD/t NH3",
+        "benchmark": "绿氨 LCOA 文献区间 ~$396-718/t(现产厂级);见 _sources.benchmark"
+      }
+    },
+    "attested": false,
+    "mock": false
+  },
+  "reproduction": {
+    "id": "RP-1",
+    "inputSha256": "68517e98bfd8f90d0206b6a75785f04bfa20217ef5d1559bc72921211c1f46ee",
+    "outputSha256": "27b75fd394af8b7eec76edf27667e6d92f3d62af8675e98d53dc904181782e02",
+    "deterministic": true,
+    "environment": "python 3.14.5, stdlib only",
+    "command": "python tools/repro_independent.py",
+    "tolerance": "p50 相对偏差 ≤ 5%",
+    "original_p50": 598.011,
+    "independent_p50": 602.214,
+    "rel_dev": 0.007,
+    "method": "Halton 低差异 vs 伪随机蒙特卡洛"
+  },
+  "externalValidation": {
+    "id": "EXT-CHK-1",
+    "claim": "model p50 falls within independently-reported green-ammonia LCOA band",
+    "model_p50_usd_per_t": 598.0,
+    "bands": {
+      "mdpi_review": [
+        396,
+        718
+      ],
+      "sciencedirect_mena": [
+        556,
+        680
+      ],
+      "eria_asean_total": 489
+    },
+    "within_mdpi_review": true,
+    "within_sciencedirect_mena": true,
+    "verdict": "consistent",
+    "method": "独立同行评审来源区间交叉核对;输入参数与基准来自不同来源集合以避免循环。"
+  }
+}

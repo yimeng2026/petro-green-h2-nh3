@@ -14,7 +14,7 @@ def load():
     p=os.path.join(os.path.dirname(__file__),"..","data","params.example.json")
     return json.load(open(p,encoding="utf-8"))
 def _f(d,vals):
-    return vals[1]*vals[0]/1000.0 + d['fixed_eur_per_t']
+    return vals[1]*vals[0]/1000.0 + d['fixed_usd_per_t']
 def main():
     d=load(); R=d["_ranges"]; N=20000
     xs=[_f(d,[d[k]["min"]+(d[k]["max"]-d[k]["min"])*pt[i] for i,k in enumerate(R)]) for pt in _pts(N,len(R))]

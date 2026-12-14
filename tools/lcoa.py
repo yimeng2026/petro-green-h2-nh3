@@ -7,7 +7,7 @@ def load():
 def rr(rng,d,k):
     v=d[k]; return rng.uniform(v["min"],v["max"])
 def _f(d,vals):
-    return vals[1]*vals[0]/1000.0 + d['fixed_eur_per_t']
+    return vals[1]*vals[0]/1000.0 + d['fixed_usd_per_t']
 def pct(xs,q):
     xs=sorted(xs); return xs[min(len(xs)-1,int(q*len(xs)))]
 def main():

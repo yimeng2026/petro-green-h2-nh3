@@ -1,20 +1,47 @@
 {
-  "_note": "参数区间取自公开文献(见 sources);模型简化,非全流程;结论为量级示意。",
-  "_benchmark": "绿氨 ~$300–700/t(IRENA/行业 2024)",
+  "_note": "参数取自公开权威来源(见 _sources);模型简化为'电力主导'的绿氨平准成本;非工业精算值,用于可复现的量级/区间验证。",
+  "_model": "LCOA[USD/t NH3] = elec_price[USD/MWh] * specific_elec[kWh/t NH3] / 1000 + fixed_usd_per_t",
   "_ranges": [
     "elec_price",
-    "h2_kwh_per_t"
+    "specific_elec"
   ],
-  "unit": "EUR/t NH3",
+  "unit": "USD/t NH3",
   "seed": 20261214,
   "n_monte": 5000,
   "elec_price": {
-    "min": 20,
-    "max": 80
+    "min": 25,
+    "max": 60
   },
-  "h2_kwh_per_t": {
+  "specific_elec": {
     "min": 9000,
-    "max": 12000
+    "max": 13000
   },
-  "fixed_eur_per_t": 80
+  "fixed_usd_per_t": 140,
+  "_benchmark": "绿氨 LCOA 文献区间 ~$396-718/t(现产厂级);见 _sources.benchmark",
+  "_sources": {
+    "elec_price": {
+      "value": "USD 25-60/MWh",
+      "basis": "IRENA Renewable Power Generation Costs in 2024 (ISBN 978-92-9260-669-5, 2025-07): global weighted-average LCOE onshore wind 0.034 USD/kWh, solar PV 0.043 USD/kWh; low-cost greenfield PPA 下探至 ~15-25, 高融资/欧洲 50-60。",
+      "tier": "official_artifact",
+      "url": "https://www.irena.org/Publications/2025/Jul/Renewable-Power-Generation-Costs-in-2024"
+    },
+    "specific_elec": {
+      "value": "9000-13000 kWh/t NH3",
+      "basis": "电解 ~50-55 kWh/kg H2 (IEA Global Hydrogen Review 2024) × NH3 含氢 176.5 kg H2/t (17.65 wt%) ≈ 9,000 kWh/t 电解 + 空分/HB 压缩与辅助 ~1,000-4,000 kWh/t;多份 TEA 报 10-12 MWh/t。",
+      "tier": "peer_reviewed",
+      "url": "https://www.iea.org/reports/global-hydrogen-review-2024"
+    },
+    "fixed_usd_per_t": {
+      "value": "USD 140/t",
+      "basis": "ERERIA ALERT 2024 (Kobayashi 2024): 绿氨成本中 CAPEX 约 27%, 电力约 62%;以总成本 ~$489/t 计,非电力(capex摊销+O&M)≈$130-200/t,取 140。",
+      "tier": "official_artifact",
+      "url": "https://www.eria.org/ASEAN-Low-carbon-Energy-Technologies-Roadmap-ALERT"
+    },
+    "benchmark": {
+      "value": "USD 396-718/t (plant-level present)",
+      "basis": "Processes 14(12):1973 (MDPI, 2026) 综述汇总 'favorable large-scale or well-sited projects report LCOA ~USD 396-718/t'; 交叉 ScienceDirect S2666790825000874 ($556-680/t, MENA), ERERIA ($489/t ASEAN)。",
+      "tier": "peer_reviewed",
+      "doi": "10.3390/pr14121973"
+    }
+  }
 }
